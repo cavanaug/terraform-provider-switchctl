@@ -1,0 +1,85 @@
+name: CI
+
+on: [pull_request, push]
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    env:
+      GOWORK: 'off'
+      GOTOOLCHAIN: local
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
+        with:
+          tofu_version: '1.13.11'
+          tofu_wrapper: false
+          github_token: ${{ github.token }}
+
+      - name: Vet
+        run: go vet -mod=readonly ./...
+
+      - name: Race tests and fake-CLI lifecycle
+        run: |
+          SWITCHCTL_TEST_TERRAFORM="$(command -v tofu)"
+          export SWITCHCTL_TEST_TERRAFORM
+          test -x "$SWITCHCTL_TEST_TERRAFORM"
+          tofu version
+          python3 --version
+          go test -race -mod=readonly -count=1 -v ./... | tee "$RUNNER_TEMP/go-test.log"
+          grep -F -- '--- PASS: TestTerraformLifecycle (' "$RUNNER_TEMP/go-test.log"
+
+      - name: Build and smoke-test standalone provider
+        run: |
+          provider_dir="$RUNNER_TEMP/provider"
+          smoke_dir="$(mktemp -d)"
+          mkdir -p "$provider_dir"
+          CGO_ENABLED=0 go build -mod=readonly -trimpath -o "$provider_dir/terraform-provider-switchctl" .
+
+          cat > "$smoke_dir/main.tf" <<'EOF'
+          terraform {
+            required_providers {
+              switchctl = {
+                source = "registry.terraform.io/cavanaug/switchctl"
+              }
+            }
+          }
+          EOF
+          cat > "$smoke_dir/dev.tfrc" <<EOF
+          provider_installation {
+            dev_overrides {
+              "registry.terraform.io/cavanaug/switchctl" = "$provider_dir"
+            }
+          }
+          EOF
+
+          TF_CLI_CONFIG_FILE="$smoke_dir/dev.tfrc" tofu -chdir="$smoke_dir" providers schema -json |
+            jq -e '.provider_schemas["registry.terraform.io/cavanaug/switchctl"] |
+              (.resource_schemas | has("switchctl_vlan") and has("switchctl_interface")) and
+              (.data_source_schemas | has("switchctl_device") and has("switchctl_vlans") and
+                has("switchctl_interfaces") and has("switchctl_lags"))'
+
+          tar -C "$provider_dir" -czf "$RUNNER_TEMP/terraform-provider-switchctl_linux_amd64.tar.gz" \
+            terraform-provider-switchctl
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: terraform-provider-switchctl_linux_amd64
+          path: ${{ runner.temp }}/terraform-provider-switchctl_linux_amd64.tar.gz
+          if-no-files-found: error
