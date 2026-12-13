@@ -14,8 +14,8 @@ The provider uses the versioned JSON API of a separately installed
 readback come from that CLI, so supported models can use the same Terraform
 resource types.
 
-- Planned provider repository: **terraform-provider-switchctl** — <https://github.com/cavanaug/terraform-provider-switchctl>
-- Planned CLI repository: **switchctl** — <https://github.com/cavanaug/switchctl>
+- Provider repository: **terraform-provider-switchctl** — https://github.com/cavanaug/terraform-provider-switchctl
+- CLI repository: **switchctl** — https://github.com/cavanaug/switchctl
 
 The provider is licensed under GPL-3.0-or-later. See [LICENSE](LICENSE).
 
