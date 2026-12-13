@@ -1,9 +1,18 @@
 # Terraform provider for switchctl
 
-Manage VLANs and physical interface settings, and read switch inventory from
-Terraform or OpenTofu. The provider launches a separately installed `switchctl`
-executable and uses its `switchctl api` v1 JSON contract. Supported hardware,
-write guards, and readback verification come from the CLI.
+**Manage affordable switches alongside the rest of your infrastructure.**
+
+If you already use Terraform or OpenTofu to run a homelab, a small business
+network, or a school lab, switch settings often live outside that workflow.
+This provider was created to bring switch inventory, VLAN membership, and
+physical interface settings into the same plan and review process. Import
+existing resources, see drift on refresh, and review a VLAN or port change
+before applying it.
+
+The provider uses the versioned JSON API of a separately installed
+`switchctl` binary. Switch compatibility, write guards, and verified
+readback come from that CLI, so supported models can use the same Terraform
+resource types.
 
 - Planned provider repository: **terraform-provider-switchctl** — <https://github.com/cavanaug/terraform-provider-switchctl>
 - Planned CLI repository: **switchctl** — <https://github.com/cavanaug/switchctl>
