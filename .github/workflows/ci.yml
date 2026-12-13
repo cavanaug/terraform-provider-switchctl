@@ -75,8 +75,9 @@ jobs:
               (.data_source_schemas | has("switchctl_device") and has("switchctl_vlans") and
                 has("switchctl_interfaces") and has("switchctl_lags"))'
 
+          cp LICENSE "$provider_dir/"
           tar -C "$provider_dir" -czf "$RUNNER_TEMP/terraform-provider-switchctl_linux_amd64.tar.gz" \
-            terraform-provider-switchctl
+            terraform-provider-switchctl LICENSE
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

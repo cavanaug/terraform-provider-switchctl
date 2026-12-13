@@ -49,8 +49,8 @@ contain:
 
 - `terraform-provider-switchctl_1.2.3_linux_amd64.zip`, containing
   `terraform-provider-switchctl_v1.2.3` at the archive root.
-- `terraform-provider-switchctl_1.2.3_manifest.json`, declaring manifest
-  version `1` and provider protocol version `6.0`.
+- `terraform-provider-switchctl_1.2.3_manifest.json`, a copy of
+  [`terraform-registry-manifest.json`](terraform-registry-manifest.json).
 - `terraform-provider-switchctl_1.2.3_SHA256SUMS` covering the platform archives
   and manifest, and `terraform-provider-switchctl_1.2.3_SHA256SUMS.sig` with
   a detached binary GPG signature.
@@ -59,3 +59,7 @@ Follow the [Terraform Registry publishing
 requirements](https://developer.hashicorp.com/terraform/registry/providers/publishing)
 for signing and registration. PR/push CI does not publish releases or use
 signing credentials; its tarball is a build artifact for smoke testing.
+
+For a public binary release, provide the corresponding source and build
+instructions for the exact revision. Include the project license and
+preserve the applicable third-party licenses and notices.

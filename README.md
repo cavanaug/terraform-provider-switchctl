@@ -8,6 +8,8 @@ write guards, and readback verification come from the CLI.
 - Planned provider repository: **terraform-provider-switchctl** — <https://github.com/cavanaug/terraform-provider-switchctl>
 - Planned CLI repository: **switchctl** — <https://github.com/cavanaug/switchctl>
 
+The provider is licensed under GPL-3.0-or-later. See [LICENSE](LICENSE).
+
 ## Install from a local checkout
 
 The provider has no registry release yet. Build it from the directory
